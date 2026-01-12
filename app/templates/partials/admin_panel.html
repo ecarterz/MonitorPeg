@@ -1,0 +1,273 @@
+<div class="mt-8 bg-white p-6 rounded-xl shadow border border-slate-200">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 pt-2">
+        <div>
+            <h2 class="text-xl font-bold text-slate-800">Employee Management</h2>
+            <p class="text-sm text-slate-500">Manage all registered employees</p>
+        </div>
+        
+        <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+            <div class="relative w-full sm:w-auto">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <svg class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+                <!-- Search Input with HTMX -->
+                <input type="text" 
+                       name="q"
+                       hx-get="/api/employees/search"
+                       hx-trigger="keyup changed delay:500ms, search"
+                       hx-target="#employee-table-body"
+                       placeholder="Search employees..." 
+                       class="w-full sm:w-64 pl-10 pr-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm transition shadow-sm">
+            </div>
+
+            <button onclick="document.getElementById('mini-monitor-modal').classList.remove('hidden')" 
+                    class="w-full sm:w-auto bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-semibold transition shadow-sm flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                Mini Monitor
+            </button>
+
+            <button onclick="openAddModal()" 
+                    class="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition shadow-sm flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                Add Employee
+            </button>
+        </div>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 text-sm uppercase">
+                    <th class="py-3 px-4 font-semibold">Name</th>
+                    <th class="py-3 px-4 font-semibold">Username</th>
+                    <th class="py-3 px-4 font-semibold">Role</th>
+                    <th class="py-3 px-4 font-semibold">Status</th>
+                    <th class="py-3 px-4 font-semibold text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="employee-table-body" class="divide-y divide-slate-100">
+                {% include "partials/admin_employee_table_rows.html" %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add Employee Modal -->
+<div id="add-employee-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6 transform transition-all">
+        <h3 class="text-lg font-bold text-slate-800 mb-4">Add New Employee</h3>
+        <form id="add-employee-form" enctype="multipart/form-data">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Full Name</label>
+                    <input type="text" name="full_name" required class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Username</label>
+                    <input type="text" name="username" required class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+                    <input type="password" name="password" required class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Role</label>
+                    <select name="role" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                        <option value="staff">Staff</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Photo (Optional)</label>
+                    <input type="file" name="photo" accept="image/*" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end gap-3">
+                <button type="button" onclick="closeModal('add-employee-modal')" 
+                        class="px-4 py-2 text-slate-600 hover:text-slate-800 font-medium">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold">Create</button>
+            </div>
+        </form>
+        <p id="add-modal-error" class="text-red-500 text-sm mt-2 hidden"></p>
+    </div>
+</div>
+
+<!-- Edit Employee Modal -->
+<div id="edit-employee-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6 transform transition-all">
+        <h3 class="text-lg font-bold text-slate-800 mb-4">Edit Employee</h3>
+        <form id="edit-employee-form" enctype="multipart/form-data">
+            <input type="hidden" name="id" id="edit-id">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Full Name</label>
+                    <input type="text" name="full_name" id="edit-full-name" required class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Username</label>
+                    <input type="text" name="username" id="edit-username" required class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Password (Leave blank to keep current)</label>
+                    <input type="password" name="password" id="edit-password" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Change password...">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Role</label>
+                    <select name="role" id="edit-role" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                        <option value="staff">Staff</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Status</label>
+                    <select name="status" id="edit-status" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                        {% for status in statuses %}
+                        <option value="{{ status.value }}">{{ status.value }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Jam Absen Masuk</label>
+                        <input type="time" name="clock_in" id="edit-clock-in" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Jam Absen Pulang</label>
+                        <input type="time" name="clock_out" id="edit-clock-out" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end gap-3">
+                <button type="button" onclick="closeModal('edit-employee-modal')" 
+                        class="px-4 py-2 text-slate-600 hover:text-slate-800 font-medium">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold">Save Changes</button>
+            </div>
+        </form>
+        <p id="edit-modal-error" class="text-red-500 text-sm mt-2 hidden"></p>
+    </div>
+</div>
+
+</script>
+
+<!-- Mini Monitor Modal -->
+<div id="mini-monitor-modal" class="hidden fixed inset-0 bg-black bg-opacity-80 z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 rounded-xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden flex flex-col">
+        <div class="p-4 border-b border-slate-700 flex justify-between items-center">
+            <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                Mini Monitor
+            </h3>
+            <button onclick="document.getElementById('mini-monitor-modal').classList.add('hidden')" class="text-slate-400 hover:text-white transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        <div class="p-6 overflow-y-auto flex-1 bg-slate-100/5">
+             <div hx-get="/api/monitor/updates" 
+                  hx-trigger="intersect once" 
+                  hx-target="#mini-monitor-container" 
+                  hx-swap="innerHTML">
+                 <div id="mini-monitor-container">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-pulse">
+                        <div class="h-40 bg-slate-800 rounded-xl"></div>
+                        <div class="h-40 bg-slate-800 rounded-xl"></div>
+                        <div class="h-40 bg-slate-800 rounded-xl"></div>
+                    </div>
+                 </div>
+             </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function openAddModal() {
+    document.getElementById('add-employee-modal').classList.remove('hidden');
+}
+
+function openEditModal(id, fullName, username, role, status, clockIn, clockOut) {
+    document.getElementById('edit-id').value = id;
+    document.getElementById('edit-full-name').value = fullName;
+    document.getElementById('edit-username').value = username;
+    document.getElementById('edit-role').value = role;
+    document.getElementById('edit-password').value = ''; // Clear password field
+    
+    // Set status
+    const statusSelect = document.getElementById('edit-status');
+    if (statusSelect) {
+        statusSelect.value = status;
+    }
+
+    // Set times
+    document.getElementById('edit-clock-in').value = clockIn || '';
+    document.getElementById('edit-clock-out').value = clockOut || '';
+    
+    document.getElementById('edit-employee-modal').classList.remove('hidden');
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).classList.add('hidden');
+}
+
+// Add Form Submit
+document.getElementById('add-employee-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    
+    try {
+        const response = await fetch('/api/v1/employees', {
+            method: 'POST',
+            body: formData
+        });
+        
+        if (response.ok) {
+            closeModal('add-employee-modal');
+            showToast('Employee created successfully!', 'success');
+            setTimeout(() => window.location.reload(), 1500);
+        } else {
+            const err = await response.json();
+            showError('add-modal-error', err.detail || 'Failed to create employee');
+        }
+    } catch (e) {
+        console.error(e);
+        showError('add-modal-error', 'An error occurred');
+    }
+});
+
+// Edit Form Submit
+document.getElementById('edit-employee-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const id = document.getElementById('edit-id').value;
+    const formData = new FormData(this);
+    
+    // Remove empty password if not changed
+    if (!formData.get('password')) {
+        formData.delete('password');
+    }
+    
+    try {
+        const response = await fetch(`/api/v1/employees/${id}`, {
+            method: 'PATCH',
+            body: formData
+        });
+        
+        if (response.ok) {
+            closeModal('edit-employee-modal');
+            showToast('Employee updated successfully!', 'success');
+            setTimeout(() => window.location.reload(), 1500);
+        } else {
+            const err = await response.json();
+            showError('edit-modal-error', err.detail || 'Failed to update employee');
+        }
+    } catch (e) {
+        console.error(e);
+        showError('edit-modal-error', 'An error occurred');
+    }
+});
+
+function showError(elementId, message) {
+    const el = document.getElementById(elementId);
+    el.textContent = message;
+    el.classList.remove('hidden');
+}
+</script>

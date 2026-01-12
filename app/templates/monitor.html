@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Public Monitor - Employee Activity{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-900 text-slate-100 p-8">
+    <header class="mb-10 flex justify-between items-center border-b border-slate-800 pb-6">
+        <div>
+            <h1 class="text-4xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">
+                Aplikasi Monitoring Pegawai Kejari
+            </h1>
+            <p class="text-slate-400 mt-2 text-lg">Real-time tracking Dashboard</p>
+        </div>
+        <div class="text-right">
+            <div class="text-3xl font-mono font-bold" id="clock">00:00:00</div>
+            <div class="text-slate-500 text-sm" id="date">Loading...</div>
+        </div>
+    </header>
+
+    <div hx-get="/api/monitor/updates" 
+         hx-trigger="load, every 15s" 
+         hx-target="#monitor-container" 
+         hx-swap="innerHTML">
+         
+        <div id="monitor-container">
+            <!-- Initial Content / Loading State -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-pulse">
+                {% for i in range(6) %}
+                <div class="h-40 bg-slate-800 rounded-xl"></div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateTime() {
+        const now = new Date();
+        document.getElementById('clock').textContent = now.toLocaleTimeString('id-ID', {hour12: false});
+        document.getElementById('date').textContent = now.toLocaleDateString('id-ID', {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'});
+    }
+    setInterval(updateTime, 1000);
+    updateTime();
+</script>
+{% endblock %}

@@ -1,0 +1,151 @@
+<nav class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16">
+            <!-- Left Side: Brand & Main Menu -->
+            <div class="flex">
+                <!-- Brand -->
+                <div class="flex-shrink-0 flex items-center">
+                    <a href="/dashboard" class="text-xl font-bold text-blue-600 flex items-center gap-2">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        SIMONPEG
+                    </a>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:ml-6 md:flex md:space-x-4 items-center">
+                    <!-- Menu: Monitoring -->
+                    <a href="/monitor" class="text-slate-600 hover:text-blue-600 hover:bg-slate-50 px-3 py-2 rounded-md text-sm font-medium transition">
+                        Monitoring
+                    </a>
+
+                    <!-- Dropdown: Status Pegawai -->
+                    <div class="relative group">
+                        <button class="text-slate-600 group-hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium inline-flex items-center transition">
+                            <span>Status Pegawai</span>
+                            <svg class="ml-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <!-- Dropdown Menu -->
+                        <div class="absolute left-0 mt-0 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none hidden group-hover:block transition-all duration-200 ease-in-out">
+                            <div class="py-1">
+                                <a href="/dashboard" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Lihat Dashboard</a>
+                                <a href="/dashboard#update-status" onclick="document.getElementById('details')?.focus()" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Update Status Saya</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dropdown: Menu CRUD Pegawai (Admin Only? or Link to section) -->
+                    {% if user and user.role == 'admin' %}
+                    <div class="relative group">
+                        <button class="text-slate-600 group-hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium inline-flex items-center transition">
+                            <span>Manajemen Pegawai</span>
+                            <svg class="ml-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div class="absolute left-0 mt-0 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none hidden group-hover:block z-10">
+                            <div class="py-1">
+                                <a href="/dashboard#admin-panel" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Daftar Pegawai</a>
+                                <button onclick="openAddModal()" class="block w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Tambah Pegawai</button>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Dropdown: Tentang Aplikasi -->
+                    <div class="relative group">
+                        <button class="text-slate-600 group-hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium inline-flex items-center transition">
+                            <span>Tentang Aplikasi</span>
+                            <svg class="ml-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div class="absolute left-0 mt-0 w-56 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none hidden group-hover:block z-10">
+                            <div class="py-1">
+                                <div class="px-4 py-2 text-xs text-slate-400 uppercase font-bold tracking-wider">Versi Aplikasi</div>
+                                <span class="block px-4 py-2 text-sm text-slate-700">v1.0.0 (Beta)</span>
+                                <div class="border-t border-slate-100 my-1"></div>
+                                <div class="px-4 py-2 text-xs text-slate-400 uppercase font-bold tracking-wider">Developer</div>
+                                <span class="block px-4 py-2 text-sm text-slate-700">Tim IT Kejari</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: User Profile (Desktop) -->
+            <div class="hidden md:flex items-center">
+                {% if user %}
+                <div class="relative group ml-3">
+                    <button class="flex items-center max-w-xs text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition">
+                        <span class="sr-only">Open user menu</span>
+                        {% if user.profile_photo %}
+                        <img class="h-8 w-8 rounded-full border border-slate-200 object-cover" src="{{ user.profile_photo }}" alt="{{ user.full_name }}">
+                        {% else %}
+                        <div class="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-xs">
+                            {{ user.full_name[:2].upper() }}
+                        </div>
+                        {% endif %}
+                        <span class="ml-2 text-slate-700 font-medium hidden sm:block">{{ user.full_name }}</span>
+                        <svg class="ml-1 h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    <!-- Profile Dropdown -->
+                    <div class="absolute right-0 pt-2 w-48 hidden group-hover:block z-20 origin-top-right">
+                        <div class="rounded-md shadow-lg py-1 bg-white ring-1 ring-black ring-opacity-5 focus:outline-none">
+                            <a href="/dashboard" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Profile</a>
+                            <a href="/logout" class="block px-4 py-2 text-sm text-red-600 hover:bg-slate-50">Sign out</a>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Mobile menu button -->
+            <div class="-mr-2 flex md:hidden">
+                <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" type="button" class="bg-white inline-flex items-center justify-center p-2 rounded-md text-slate-400 hover:text-slate-500 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" aria-controls="mobile-menu" aria-expanded="false">
+                    <span class="sr-only">Open main menu</span>
+                    <!-- Icon when menu is closed. -->
+                    <svg class="block h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div class="hidden md:hidden bg-white border-t border-slate-200" id="mobile-menu">
+        <div class="pt-2 pb-3 space-y-1 px-4">
+            <a href="/monitor" class="block px-3 py-2 rounded-md text-base font-medium text-slate-600 hover:text-blue-600 hover:bg-slate-50">Monitoring</a>
+            
+            <div class="space-y-1">
+                <div class="px-3 py-2 text-sm font-bold text-slate-900">Status Pegawai</div>
+                <a href="/dashboard" class="block pl-6 pr-3 py-2 text-sm text-slate-600 hover:bg-slate-50">Lihat Dashboard</a>
+                <a href="/dashboard#update-status" class="block pl-6 pr-3 py-2 text-sm text-slate-600 hover:bg-slate-50">Update Status</a>
+            </div>
+
+             {% if user and user.role == 'admin' %}
+            <div class="space-y-1 mt-2">
+                <div class="px-3 py-2 text-sm font-bold text-slate-900">Manajemen Pegawai</div>
+                <a href="/dashboard" class="block pl-6 pr-3 py-2 text-sm text-slate-600 hover:bg-slate-50">Daftar Pegawai</a>
+            </div>
+            {% endif %}
+             
+            <div class="border-t border-slate-200 my-2"></div>
+            
+            <div class="flex items-center px-3 py-2">
+                <div class="flex-shrink-0">
+                    {% if user.profile_photo %}
+                    <img class="h-10 w-10 rounded-full object-cover" src="{{ user.profile_photo }}" alt="{{ user.full_name }}">
+                    {% else %}
+                    <div class="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold">
+                        {{ user.full_name[:2].upper() }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="ml-3">
+                    <div class="text-base font-medium leading-none text-slate-800">{{ user.full_name }}</div>
+                    <div class="text-sm font-medium leading-none text-slate-500 mt-1">{{ user.role }}</div>
+                </div>
+            </div>
+            <div class="mt-3 px-2 space-y-1">
+                <a href="/logout" class="block px-3 py-2 rounded-md text-base font-medium text-red-600 hover:bg-red-50 hover:text-red-800">Sign out</a>
+            </div>
+        </div>
+    </div>
+</nav>

@@ -1,0 +1,111 @@
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 fade-me-in" id="monitor-list">
+    {% for emp in employees %}
+    <div class="employee-card bg-white rounded-xl shadow-md border-l-4 overflow-hidden relative
+        {% if emp.current_status.value == 'Di Kantor' %}border-green-500
+        {% elif emp.current_status.value == 'Dinas Dalam Kota' %}border-orange-500
+        {% else %}border-red-500{% endif %}">
+        
+        <div class="p-5">
+            <div class="flex items-start gap-4 mb-3">
+                <div class="flex-shrink-0">
+                     {% if emp.profile_photo %}
+                     <img src="{{ emp.profile_photo }}" alt="{{ emp.full_name }}" class="w-14 h-14 rounded-full object-cover border-2 border-slate-100 shadow-sm">
+                     {% else %}
+                     <div class="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 font-bold text-lg border-2 border-slate-50">
+                        {{ emp.full_name[:2].upper() }}
+                     </div>
+                     {% endif %}
+                </div>
+                <div class="min-w-0 flex-1">
+                    <h3 class="text-xl font-bold text-slate-800 truncate">{{ emp.full_name }}</h3>
+            
+                    <div class="mb-2 mt-2">
+                        <span class="inline-block px-3 py-1 rounded-full text-sm font-bold
+                            {% if emp.current_status.value == 'Di Kantor' %}bg-green-100 text-green-700
+                            {% elif emp.current_status.value == 'Dinas Dalam Kota' %}bg-orange-100 text-orange-700
+                            {% else %}bg-red-100 text-red-700{% endif %}">
+                            {{ emp.current_status.value }}
+                        </span>
+                    </div>
+                    
+                    {% if emp.last_activity %}
+                    <p class="text-slate-600 text-sm italic border-t border-slate-100 pt-2 mt-2">
+                        "{{ emp.last_activity }}"
+                    </p>
+                    {% else %}
+                    <p class="text-slate-400 text-sm italic border-t border-slate-100 pt-2 mt-2">
+                        No details provided
+                    </p>
+                    {% endif %}
+
+                    <div class="mt-3 flex items-center justify-between text-xs font-medium text-slate-500 bg-slate-50 p-2 rounded-lg">
+                        <div>
+                            <span class="block text-slate-400 uppercase tracking-wider text-[10px]">Masuk</span>
+                            <span class="{{ 'text-green-600' if emp.last_clock_in else 'text-slate-300' }}">
+                                {{ emp.last_clock_in if emp.last_clock_in else '--:--' }}
+                            </span>
+                        </div>
+                        <div class="text-right">
+                             <span class="block text-slate-400 uppercase tracking-wider text-[10px]">Pulang</span>
+                             <span class="{{ 'text-red-600' if emp.last_clock_out else 'text-slate-300' }}">
+                                {{ emp.last_clock_out if emp.last_clock_out else '--:--' }}
+                             </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="absolute top-4 right-4 text-xs text-slate-400 font-mono">
+                {{ emp.last_updated.strftime('%H:%M') }}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-span-full text-center py-20 text-slate-400">
+        No employees found.
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+(function() {
+    // Clear any existing interval to prevent duplicates on HTMX swap
+    if (window.monitorInterval) {
+        clearInterval(window.monitorInterval);
+    }
+
+    const cards = document.querySelectorAll('#monitor-list .employee-card');
+    const pageSize = 6;
+    
+    // Only activate slideshow if more than 6 cards
+    if (cards.length > pageSize) {
+        let currentPage = 0;
+        const totalPages = Math.ceil(cards.length / pageSize);
+        
+        function showPage(page) {
+            cards.forEach((card, index) => {
+                if (index >= page * pageSize && index < (page + 1) * pageSize) {
+                    // Show item
+                    card.classList.remove('hidden');
+                    // Optional: reset animation
+                    card.style.animation = 'none';
+                    card.offsetHeight; /* trigger reflow */
+                    card.style.animation = null; 
+                } else {
+                    // Hide item
+                    card.classList.add('hidden');
+                }
+            });
+        }
+        
+        // Initialize first view
+        showPage(0);
+        
+        // Set interval to rotate every 5 seconds
+        window.monitorInterval = setInterval(() => {
+            currentPage = (currentPage + 1) % totalPages;
+            showPage(currentPage);
+        }, 5000);
+    }
+})();
+</script>

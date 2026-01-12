@@ -1,0 +1,39 @@
+{% for emp in employees %}
+<tr class="hover:bg-slate-50 transition">
+    <td class="py-3 px-4 text-slate-800 font-medium">{{ emp.full_name }}</td>
+    <td class="py-3 px-4 text-slate-600">{{ emp.username }}</td>
+    <td class="py-3 px-4">
+        <span class="px-2 py-1 rounded text-xs font-bold bg-blue-100 text-blue-700 uppercase">
+            {{ emp.role }}
+        </span>
+    </td>
+    <td class="py-3 px-4">
+        <div class="flex flex-col gap-1">
+            <span class="text-sm font-medium {{ 'text-green-600' if emp.current_status.value == 'Di Kantor' else 'text-orange-500' if emp.current_status.value == 'Dinas Dalam Kota' else 'text-red-500' }}">
+                {{ emp.current_status.value }}
+            </span>
+            <div class="text-xs text-slate-400">
+                {% if emp.last_clock_in %}In: {{ emp.last_clock_in }}{% endif %}
+                {% if emp.last_clock_out %} • Out: {{ emp.last_clock_out }}{% endif %}
+            </div>
+        </div>
+    </td>
+    <td class="py-3 px-4 text-right space-x-2">
+        <button onclick="openEditModal({{ emp.id }}, '{{ emp.full_name }}', '{{ emp.username }}', '{{ emp.role }}', '{{ emp.current_status.value }}', '{{ emp.last_clock_in or '' }}', '{{ emp.last_clock_out or '' }}')"
+                class="text-blue-600 hover:text-blue-800 text-sm font-medium">Edit</button>
+        <button hx-delete="/api/v1/employees/{{ emp.id }}" 
+                hx-confirm="Are you sure you want to delete {{ emp.full_name }}? This cannot be undone."
+                hx-target="closest tr"
+                hx-swap="outerHTML swap:500ms"
+                class="text-red-600 hover:text-red-800 text-sm font-medium">
+            Delete
+        </button>
+    </td>
+</tr>
+{% else %}
+<tr>
+    <td colspan="5" class="py-8 text-center text-slate-500">
+        No employees found matching your search.
+    </td>
+</tr>
+{% endfor %}

@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - {{ user.full_name }}{% endblock %}
+
+{% block content %}
+
+
+<div class="container mx-auto px-6 py-8 max-w-4xl">
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-800">Welcome, {{ user.full_name }}</h1>
+            <p class="text-slate-500 text-sm">Manage your activity and status</p>
+        </div>
+        <button onclick="document.getElementById('profile-modal').classList.remove('hidden')" 
+                class="bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 px-4 py-2 rounded-lg text-sm font-semibold shadow-sm flex items-center gap-2 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+            Edit Profile
+        </button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Status Display -->
+        {% include "partials/user_status.html" %}
+
+        <!-- Update Form -->
+        <div class="bg-white p-6 rounded-xl shadow border border-slate-200">
+            <h2 class="text-lg font-semibold text-slate-700 mb-4">Update Activity</h2>
+            
+            <form hx-post="/api/status" hx-target="#status-card" hx-swap="outerHTML" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Status Type</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        {% for status in statuses %}
+                        <label class="cursor-pointer">
+                            <input type="radio" name="status" value="{{ status.value }}" class="peer sr-only" required>
+                            <div class="p-3 text-center rounded-lg border border-slate-200 peer-checked:bg-blue-50 peer-checked:border-blue-500 peer-checked:text-blue-700 hover:bg-slate-50 transition">
+                                {{ status.value }}
+                            </div>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div>
+                    <label for="details" class="block text-sm font-medium text-slate-700 mb-1">Details / Location</label>
+                    <textarea name="details" id="details" rows="3" 
+                              class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+                              placeholder="Describe your current activity or location..."></textarea>
+                </div>
+
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg shadow-md hover:shadow-lg transition">
+                    Update Status
+                </button>
+            </form>
+        </div>
+    </div>
+
+    {% if user.role == "admin" %}
+        {% include "partials/admin_panel.html" %}
+    {% endif %}
+</div>
+
+<!-- User Profile Modal -->
+<div id="profile-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6 transform transition-all">
+        <h3 class="text-lg font-bold text-slate-800 mb-4">Edit Your Profile</h3>
+        <form id="profile-form" enctype="multipart/form-data">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Profile Photo</label>
+                    <div class="flex items-center gap-4 mb-2">
+                        {% if user.profile_photo %}
+                        <img src="{{ user.profile_photo }}" id="preview-photo" class="w-16 h-16 rounded-full object-cover border">
+                        {% else %}
+                        <div id="preview-placeholder" class="w-16 h-16 rounded-full bg-slate-200"></div>
+                        <img src="" id="preview-photo" class="w-16 h-16 rounded-full object-cover border hidden">
+                        {% endif %}
+                        <div class="flex flex-col gap-2">
+                            <input type="file" name="photo" id="photo-input" accept="image/*" class="text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                            <button type="button" onclick="uploadPhoto()" class="bg-slate-800 text-white text-xs px-3 py-1 rounded-md self-start hover:bg-slate-700 transition">Upload Photo</button>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Full Name</label>
+                    <input type="text" name="full_name" value="{{ user.full_name }}" required class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Username</label>
+                    <input type="text" name="username" value="{{ user.username }}" readonly class="w-full px-3 py-2 border rounded-lg bg-slate-100 text-slate-500 cursor-not-allowed">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">New Password (Leave blank to keep)</label>
+                    <input type="password" name="password" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end gap-3">
+                <button type="button" onclick="document.getElementById('profile-modal').classList.add('hidden')" 
+                        class="px-4 py-2 text-slate-600 hover:text-slate-800 font-medium">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold">Save Profile</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.getElementById('profile-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    if (!formData.get('password')) formData.delete('password');
+    
+    try {
+        const response = await fetch('/api/v1/employees/{{ user.id }}', {
+            method: 'PATCH',
+            body: formData
+        });
+        
+        if (response.ok) {
+            alert('Profile updated successfully!');
+            window.location.reload();
+        } else {
+            alert('Failed to update profile');
+        }
+    } catch (e) {
+        console.error(e);
+        alert('An error occurred');
+    }
+});
+
+async function uploadPhoto() {
+    const fileInput = document.getElementById('photo-input');
+    if (!fileInput.files || !fileInput.files[0]) {
+        alert('Please select a photo first.');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('photo', fileInput.files[0]);
+
+    try {
+        const response = await fetch('/api/v1/employees/{{ user.id }}', {
+            method: 'PATCH',
+            body: formData
+        });
+
+        if (response.ok) {
+            const data = await response.json();
+            
+            // Show notification
+            alert('Photo uploaded successfully!');
+            
+            // Update preview
+            if (data.employee && data.employee.profile_photo) {
+                const img = document.getElementById('preview-photo');
+                const placeholder = document.getElementById('preview-placeholder');
+                img.src = data.employee.profile_photo + '?t=' + new Date().getTime(); 
+                img.classList.remove('hidden');
+                if (placeholder) placeholder.classList.add('hidden');
+            }
+            
+            // Reload after a short delay to ensure alert is processed (though alert blocks)
+            setTimeout(() => {
+                window.location.reload();
+            }, 500);
+        } else {
+            alert('Failed to upload photo');
+        }
+    } catch (e) {
+        console.error("Upload error:", e);
+        alert('An error occurred during upload: ' + e.message);
+    }
+}
+</script>
+{% endblock %}
